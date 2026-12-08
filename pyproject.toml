@@ -1,0 +1,6 @@
+[project]
+name = "comfyui-face-keyframes"
+description = "Typed keyframes to FLOAT curves for the SYSTMS-Pose face rig and head motion"
+version = "0.1.0"
+license = { file = "LICENSE" }
+dependencies = ["numpy"]
