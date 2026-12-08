@@ -29,7 +29,7 @@ RIG = [
     ("eye_r_open", 1.5, "subject's right eye"),
     ("eye_squint", 1.5, "squint (0..1.5)"),
     ("gaze_x", 1.5, "look left (-1) / right (+1), viewer's side"),
-    ("gaze_y", 1.5, "look up / down"),
+    ("gaze_y", 1.5, "look up (-1) / down (+1)"),
     ("mouth_open", 1.5, "jaw drop (0 closed, 1 wide open)"),
     ("mouth_smile", 1.5, "smile (+) / frown (-)"),
     ("mouth_pucker", 1.5, "pucker"),

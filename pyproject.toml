@@ -4,3 +4,6 @@ description = "Typed keyframes to FLOAT curves for the SYSTMS-Pose face rig and 
 version = "0.1.0"
 license = { file = "LICENSE" }
 dependencies = ["numpy"]
+
+[project.urls]
+Repository = "https://github.com/b2renger/ComfyUI-Face-Keyframes"

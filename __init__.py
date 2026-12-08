@@ -15,7 +15,7 @@ class FaceKeyframesText:
     @classmethod
     def INPUT_TYPES(cls):
         return {"required": {
-            "keyframes": ("STRING", {"multiline": True, "default": "smile: 0s 0, 1s 1, 3s 1, 4s 0\nblink: 1.5s 0, 1.6s 1, 1.7s 0",
+            "keyframes": ("STRING", {"multiline": True, "default": "smile: 0s 0, 1s 1, 3s 1, 4s 0\nbrows: 0.5s 0, 1s 0.6, 3s 0.6, 3.8s 0\nhead_tilt: 0s 0, 2s 8, 4s 0",
                                      "tooltip": "One control per line: name: time value, time value, ... Time in seconds ('1.5' or '1.5s') or frames ('36f')."}),
             "total_frames": ("INT", {"default": 97, "min": 1, "max": 10000, "tooltip": "Length of every curve, in frames."}),
             "fps": ("FLOAT", {"default": 24.0, "min": 1.0, "max": 240.0, "step": 0.5, "tooltip": "Frame rate used to turn seconds into frames."}),
