@@ -15,7 +15,11 @@ gaze_x:    48f -1, 72f 1       # frames with an 'f'
 - A key is `<time> <value>` (or `<time>=<value>`). Before the first key a control
   holds its first value, after the last key its last value.
 - Several lines for the same control add up. `#` starts a comment.
-- `ease`: `smooth` (ease in and out between keys), `linear`, `hold` (steps).
+- `ease`: the default between keys: `smooth` (ease in and out), `linear`, `hold` (steps),
+  `ease_in`, `ease_out`. A key can carry its own, which shapes the move to the next key:
+  `smile: 0s 0 hold, 1s 1 linear, 2s 0`.
+- `export_spec.py <out.json | out.js>` writes the control list and curves sampled by this
+  node, so an editor that re-implements the format can be tested against it.
 - Outputs: one FLOAT per control (a list of `total_frames` values, or `0.0` when the
   control is not used), `total_frames`, and an `info` string with each curve's range
   and any warnings (a value beyond the rig's range, a key after the clip's end).
