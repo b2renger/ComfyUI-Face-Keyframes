@@ -19,7 +19,7 @@ class FaceKeyframesText:
                                      "tooltip": "One control per line: name: time value, time value, ... Time in seconds ('1.5' or '1.5s') or frames ('36f')."}),
             "total_frames": ("INT", {"default": 97, "min": 1, "max": 10000, "tooltip": "Length of every curve, in frames."}),
             "fps": ("FLOAT", {"default": 24.0, "min": 1.0, "max": 240.0, "step": 0.5, "tooltip": "Frame rate used to turn seconds into frames."}),
-            "ease": (list(EASES), {"default": "smooth", "tooltip": "smooth = ease in and out between keys, linear, hold = step."}),
+            "ease": (list(EASES), {"default": "smooth", "tooltip": "Default ease between keys (a key can carry its own: '1s 0.8 linear'): smooth = ease in and out, linear, hold = step, ease_in, ease_out."}),
         }}
 
     def run(self, keyframes, total_frames, fps, ease):

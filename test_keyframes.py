@@ -35,6 +35,19 @@ for bad, msg in [("grin: 0 1", "unknown control"), ("smile 0 1", "expected"), ("
         K.build(bad, 10, 24); ok(f"{bad!r} refused", False)
     except ValueError as e:
         ok(f"{bad!r} refused ({msg})", msg in str(e))
+
+vals, _ = K.build("smile: 0 0 hold, 1 1 linear, 2 0", 49, 24, "smooth")
+s = vals[K.OUTPUTS.index("mouth_smile")]
+ok("per-key hold: flat until the next key", s[23] == 0 and s[24] == 1)
+ok("per-key linear: straight from that key", abs(s[36] - 0.5) < 1e-9)
+vals, _ = K.build("smile: 0 0 ease_in, 1 1", 25, 24, "linear")
+ok("ease_in starts slow", abs(vals[K.OUTPUTS.index("mouth_smile")][12] - 0.25) < 1e-9)
+vals, _ = K.build("smile: 0 0 ease_out, 1 1", 25, 24, "linear")
+ok("ease_out starts fast", abs(vals[K.OUTPUTS.index("mouth_smile")][12] - 0.75) < 1e-9)
+try:
+    K.build("smile: 0 0 bounce", 10, 24); ok("unknown ease refused", False)
+except ValueError as e:
+    ok("unknown ease refused", "unknown ease" in str(e))
 vals, info = K.build("", 10, 24)
 ok("empty text animates nothing", all(v == 0.0 for v in vals) and "nothing" in info)
 print(f"all {n} checks passed")

@@ -69,10 +69,10 @@ ALIASES.update({
     "tilt": [("roll_deg", 1)], "head_tilt": [("roll_deg", 1)], "head_roll": [("roll_deg", 1)],
     "head_x": [("bob_x", 1)], "head_y": [("bob_y", 1)],
 })
-EASES = ("smooth", "linear", "hold")
+EASES = ("smooth", "linear", "hold", "ease_in", "ease_out")
 
 _NUM = r"[-+]?(?:\d+\.?\d*|\.\d+)"
-_KEY = re.compile(rf"^\s*({_NUM})\s*(s|sec|f|fr)?\s*(?:=|\s)\s*({_NUM})\s*$", re.I)
+_KEY = re.compile(rf"^\s*({_NUM})\s*(s|sec|f|fr)?\s*(?:=|\s)\s*({_NUM})(?:\s+([a-z_]+))?\s*$", re.I)
 
 
 def parse(text: str, fps: float):
@@ -93,10 +93,13 @@ def parse(text: str, fps: float):
         for part in [p for p in body.split(",") if p.strip()]:
             m = _KEY.match(part)
             if not m:
-                raise ValueError(f"line {ln}: cannot read the key {part.strip()!r} (write '1.5s 0.8' or '36f 0.8')")
+                raise ValueError(f"line {ln}: cannot read the key {part.strip()!r} (write '1.5s 0.8', '36f 0.8' or '1.5s 0.8 linear')")
             t, unit, v = float(m.group(1)), (m.group(2) or "s").lower(), float(m.group(3))
+            ease = (m.group(4) or "").lower() or None
+            if ease and ease not in EASES:
+                raise ValueError(f"line {ln}: unknown ease {ease!r} in {part.strip()!r}; valid: {', '.join(EASES)}")
             frame = t if unit.startswith("f") else t * fps
-            keys.append((frame, v))
+            keys.append((frame, v, ease))
         if not keys:
             raise ValueError(f"line {ln}: {name} has no keys")
         keys.sort(key=lambda k: k[0])
@@ -104,7 +107,20 @@ def parse(text: str, fps: float):
     return tracks, warnings
 
 
+def _ease(u: float, ease: str) -> float:
+    if ease == "hold":
+        return 0.0
+    if ease == "smooth":
+        return u * u * (3 - 2 * u)
+    if ease == "ease_in":
+        return u * u
+    if ease == "ease_out":
+        return 1 - (1 - u) * (1 - u)
+    return u
+
+
 def _sample(keys, n: int, ease: str) -> np.ndarray:
+    """A key's own ease (third item) shapes the segment that STARTS at it; else `ease`."""
     xs = np.arange(n, dtype=np.float64)
     fr = np.array([k[0] for k in keys]); vs = np.array([k[1] for k in keys])
     if len(keys) == 1:
@@ -118,10 +134,7 @@ def _sample(keys, n: int, ease: str) -> np.ndarray:
         j = int(np.searchsorted(fr, x, side="right")) - 1
         span = fr[j + 1] - fr[j]
         u = 0.0 if span <= 0 else (x - fr[j]) / span
-        if ease == "hold":
-            u = 0.0
-        elif ease == "smooth":
-            u = u * u * (3 - 2 * u)
+        u = _ease(u, (keys[j][2] if len(keys[j]) > 2 and keys[j][2] else ease))
         out[i] = vs[j] + (vs[j + 1] - vs[j]) * u
     return out
 
